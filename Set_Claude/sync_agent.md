@@ -234,7 +234,7 @@ Do not add a test suite unless the user asks for one.
 - **Disk space is limited** (around 30 GB free when last checked).
   - Download only what a run needs: `cds_pull` already trims to the run's area and period.
   - Ask before large downloads, or before writing many MP4s.
-- **Git:** the repository has no commits yet. Do not commit, push or create branches unless the user asks. `.gitignore` ignores every `.cdsapirc` (the real key); `cds_key/.cdsapirc.example` is tracked as a template.
+- **Git:** remote `origin` = https://github.com/NhoojaRoy/AirQuality-Forward-Simulation.git (branch `main`, first commit 2026-12-03). Do not commit, push or create branches unless the user asks. `.gitignore` ignores every `.cdsapirc` (the real key); `cds_key/.cdsapirc.example` is tracked as a template.
 
 ---
 
