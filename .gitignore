@@ -1,0 +1,17 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+#personal key file
+.cdsapirc
+
+# OS and Office temporary files
+.DS_Store
+~$*

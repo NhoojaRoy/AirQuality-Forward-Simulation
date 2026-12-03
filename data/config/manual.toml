@@ -1,0 +1,587 @@
+# =====================================================================================================================
+#  manual.toml — beginner's manual for Layer-2D PM2.5 run configurations
+# =====================================================================================================================
+#  This file lists EVERY setting the model accepts. It is also a valid, runnable configuration (Kanchanpur, 28 Dec 2019
+#  – 4 Jan 2020), so you can copy it, rename it and edit it.
+#
+#  How to use it
+#    1. Copy:      cp data/config/manual.toml data/config/my_run.toml   (then change [run] label)
+#    2. Forcing:   uv run python -m tools.cds_pull data/config/my_run.toml --all      (needs a CDS API key, see below)
+#    3. Static:    uv run python -m tools.fetch_static data/config/my_run.toml         (land cover + population, no key)
+#    4. Check:     uv run python -m airquality.layer2d.config data/config/my_run.toml
+#    5. Run:       uv run python -m airquality.layer2d.run data/config/my_run.toml
+#    6. Watch:     uv run python -m airquality.layer2d.viewer outputs/runs/<label>
+#
+#  Rules the validator enforces
+#    * Unknown keys or sections are rejected (a typo is an error, not silently ignored).
+#    * Relative paths are resolved from the folder this file sits in (data/config/).
+#    * Errors name the key and its expected units, e.g. "run.time_step_s: expected finite number [s]".
+#    * Times are UTC and must end in "Z".
+#
+#  Layout of each entry below
+#    key = value
+#    #   What:     what the setting is
+#    #   Effect:   how it changes the simulation
+#    #   Accepts:  allowed types / values / units
+#    #   Examples: typical values
+#
+#  Credentials: ERA5 downloads need a free Copernicus CDS account and API key, stored in cds_key/.cdsapirc
+#  (gitignored) as two lines:  url: https://cds.climate.copernicus.eu/api   and   key: <your-key>
+# =====================================================================================================================
+
+
+# =====================================================================================================================
+[run]
+# When the simulation runs, how it steps in time, and where results go. REQUIRED section.
+# =====================================================================================================================
+
+label = "manual_example"
+#   What:     the run's name.
+#   Effect:   names the output folders outputs/runs/<label>/, outputs/reports/<label>/ and the files in
+#             outputs/images/<date>/. Re-running with the same label OVERWRITES the previous run folder.
+#   Accepts:  any string (use letters, digits, underscores).
+#   Examples: "kanchanpur_week_2020", "kathmandu_jan_K100", "test_H200"
+
+output_root = "../../outputs"
+#   What:     root folder for all results (relative to this file).
+#   Effect:   runs go to <root>/runs, reports to <root>/reports, images to <root>/images, caches to <root>/cache.
+#   Accepts:  a folder path; it is created if missing.
+#   Examples: "../../outputs", "/Volumes/External/aq_outputs"
+
+start_utc = "2019-12-28T00:00:00Z"
+#   What:     start of the simulated period, in UTC.
+#   Effect:   t = 0 for all formulas (source expressions use t in seconds since this time). The forcing file must
+#             cover it. Nepal local time = UTC + 5:45.
+#   Accepts:  ISO-8601 string ending in Z.
+#   Examples: "2019-12-28T00:00:00Z", "2025-12-15T06:00:00Z"
+
+end_utc = "2020-01-04T00:00:00Z"
+#   What:     end of the simulated period, in UTC.
+#   Effect:   sets the run length; the last saved frame is at this time.
+#   Accepts:  ISO-8601 string ending in Z, later than start_utc. Give end_utc OR nsteps, never both.
+#   Examples: "2019-12-29T00:00:00Z" (1 day), "2020-01-04T00:00:00Z" (1 week)
+
+# nsteps = 720
+#   What:     alternative to end_utc: run length expressed as a number of requested steps.
+#   Effect:   end time = start_utc + nsteps × time_step_s.
+#   Accepts:  positive integer. Only if end_utc is absent.
+#   Examples: 720 with time_step_s = 120 → 24 h
+
+time_step_s = 300.0
+#   What:     the requested (largest) solver time step, in seconds.
+#   Effect:   upper bound on Δt. In adaptive mode the solver uses smaller steps whenever wind or diffusion would
+#             make this unstable; in strict mode a too-large value stops the run with the allowed Δt.
+#             Smaller → slower but never less accurate. It does not set how often results are saved.
+#   Accepts:  positive number [s].
+#   Examples: 60, 120, 300; very large values (e.g. 43200) simply let the adaptive limit decide.
+
+output_interval_s = 3600.0
+#   What:     spacing between saved frames, in seconds.
+#   Effect:   how many snapshots are written (and shown in the viewer/MP4). Does not change the physics.
+#             Smaller → more frames, larger output folder.
+#   Accepts:  positive number [s].
+#   Examples: 3600 (hourly), 1800, 900
+
+mode = "adaptive"
+#   What:     what to do when time_step_s is too large to be stable.
+#   Effect:   "adaptive" splits steps evenly to stay stable (recommended). "strict" stops with an error naming the
+#             time, cell, requested Δt and allowed Δt (useful to know the limit).
+#   Accepts:  "adaptive" | "strict"   (default "adaptive")
+#   Examples: "adaptive"
+
+stability_safety = 0.9
+#   What:     safety factor σ in the stability rule Δt × (outflow + mixing rate) / volume ≤ σ.
+#   Effect:   lower → smaller steps, more margin. 1.0 is the theoretical limit for positive concentrations.
+#   Accepts:  number in (0, 1]   (default 0.9)
+#   Examples: 0.9, 0.5
+
+batch_frames = 5
+#   What:     how many saved frames are buffered before writing to disk.
+#   Effect:   performance only; results are identical for any value.
+#   Accepts:  integer ≥ 1   (default 5)
+#   Examples: 1, 5, 20
+
+storage_dtype = "float32"
+#   What:     number precision of saved frames.
+#   Effect:   "float32" halves disk use (≈1e-7 relative rounding); physics and budgets are always float64.
+#   Accepts:  "float32" | "float64"   (default "float32")
+
+closure = "top_exchange"
+#   What:     how converging/diverging winds are balanced in a fixed-depth layer.
+#   Effect:   "top_exchange" draws air from above at concentration.aloft where winds diverge and vents layer air where
+#             they converge (keeps volume constant; needs concentration.aloft). "divergence_free" assumes no exchange
+#             and REJECTS winds whose divergence exceeds divergence_tolerance_per_s (real ERA5 winds will fail).
+#   Accepts:  "top_exchange" | "divergence_free"   (default "top_exchange")
+
+divergence_tolerance_per_s = 1e-9
+#   What:     largest allowed |divergence| (1/s) when closure = "divergence_free".
+#   Effect:   ignored with top_exchange.
+#   Accepts:  positive number [1/s]   (default 1e-9)
+
+max_ram_gb = 4.0
+#   What:     memory budget checked before the run starts.
+#   Effect:   preflight stops if the estimated memory exceeds it (protects small machines).
+#   Accepts:  positive number [GB]   (default 4.0)
+#   Examples: 2.0, 8.0
+
+
+# =====================================================================================================================
+[region]
+# Which area to simulate. The grid covers this polygon plus a buffer. REQUIRED section.
+# =====================================================================================================================
+
+geojson = "../boundaries/kanchanpur_osm.geojson"
+#   What:     GeoJSON file containing the district/area outline.
+#   Effect:   defines the region of interest (ROI). The ROI is used for reporting and plotting only; it never blocks
+#             air flow.
+#   Accepts:  path to a GeoJSON with a CRS (Polygon or MultiPolygon features).
+#   Examples: "../boundaries/kanchanpur_osm.geojson", "../boundaries/npl_adm2.geojson" (all 75 districts)
+
+property = "name"
+#   What:     the attribute used to select one feature from the GeoJSON.
+#   Effect:   together with value, picks exactly one polygon (zero or several matches is an error).
+#   Accepts:  an attribute name present in the file.
+#   Examples: "name" (OSM file), "shapeName" (npl_adm2.geojson)
+
+value = "Kanchanpur"
+#   What:     the attribute value to match.
+#   Accepts:  string.
+#   Examples: "Kanchanpur", "Kathmandu", "Kailali"
+
+crs = "EPSG:32644"
+#   What:     the projected metric coordinate system of the grid.
+#   Effect:   cells are square in this CRS. For UTM, the area must lie inside the zone (checked).
+#   Accepts:  a projected CRS in metres.
+#   Examples: "EPSG:32644" (UTM 44N, west Nepal ≤ 84°E), "EPSG:32645" (UTM 45N, central/east Nepal ≥ 84°E)
+
+buffer_m = 25000.0
+#   What:     padding added around the polygon, in metres.
+#   Effect:   larger → more context around the district (e.g. across the border), more cells, slower runs.
+#             Buffer cells take part in transport fully.
+#   Accepts:  number ≥ 0 [m]   (default 0)
+#   Examples: 10000, 25000
+
+
+# =====================================================================================================================
+[grid]
+# Cell size, layer depth and static maps. REQUIRED section.
+# =====================================================================================================================
+
+cell_size_m = 1000.0
+#   What:     width h of each square cell, in metres.
+#   Effect:   resolution. Halving h gives 4× the cells and roughly 2× smaller steps (≈8× slower), sharper plumes and
+#             less numerical smoothing. Near a source, concentration scales roughly with 1/h.
+#   Accepts:  positive number [m]. Give cell_size_m, or nx and ny, or all three.
+#   Examples: 1000 (district), 500 (valley), 250 (city)
+
+# nx = 100
+# ny = 120
+#   What:     explicit number of columns (nx) and rows (ny).
+#   Effect:   without cell_size_m, h is chosen so the grid just covers the buffered area; with cell_size_m, the grid
+#             must cover it or the run stops.
+#   Accepts:  positive integers, both or neither.
+
+mixing_depth_m = 50
+#   What:     fixed depth H of the well-mixed layer, in metres (layer from the ground up to H).
+#   Effect:   used when [forcing.variables] has no mixing_depth. Concentrations from local emissions scale ~1/H and
+#             dry-deposition removal is v_d/H, so H is one of the most influential settings.
+#   Accepts:  positive number [m] (always required, even when blh is used — then it is only a fallback/label).
+#   Examples: 50 (stable winter night), 300, 1000 (daytime)
+
+dem = "../../DEM_Nepal/srtm_cgiar_nepal_boundary.img"
+#   What:     digital elevation model (terrain heights).
+#   Effect:   terrain contours in the viewer, slope warnings, and REQUIRED for [forcing.terrain] enabled = true.
+#   Accepts:  any raster GDAL reads (GeoTIFF, .img, ...). Optional.
+#   Examples: "../../DEM_Nepal/srtm_cgiar_nepal_boundary.img", "../dem/kathmandu_week_2020_dem.tif"
+
+dem_nodata = 0.0
+#   What:     DEM value meaning "no data".
+#   Effect:   those cells are treated as missing (this SRTM extract stores 0 outside Nepal).
+#   Accepts:  number [m]. Optional; default is the file's own nodata.
+
+dem_vertical_datum = "EGM96"
+#   What:     the vertical reference of DEM heights (metadata).
+#   Effect:   recorded with the run; a conflict with the file's own vertical CRS is an error.
+#   Accepts:  string. Examples: "EGM96" (SRTM), "EGM2008"
+
+forest = "../landcover/worldcover2021_kanchanpur_week_2020.tif"
+#   What:     land-cover raster used to derive forest fraction per cell.
+#   Effect:   enables forest-dependent dry deposition (removal.dry_velocity_forest_m_per_s) and the forest layer in
+#             the viewer's third pane.
+#   Accepts:  raster path. Optional. Written by tools/fetch_static.py (ESA WorldCover 2021).
+
+forest_mode = "categorical"
+#   What:     how the forest raster is read.
+#   Effect:   "categorical": class codes, sampled finely then counted → fraction (needs forest_classes).
+#             "fraction": raster already holds 0–1 fractions, area-averaged.
+#   Accepts:  "categorical" | "fraction"   (default "fraction")
+
+forest_classes = [10]
+#   What:     class codes counted as forest when forest_mode = "categorical".
+#   Accepts:  list of integers.
+#   Examples: [10] (WorldCover tree cover), [10, 20] (tree + shrub)
+
+population = "../population/worldpop2020_density_kanchanpur_week_2020.tif"
+#   What:     population density raster [people/km²].
+#   Effect:   enables population-weighted area sources (sources.distribution = "population") and the exposure boxes /
+#             counts in the viewer.
+#   Accepts:  raster path. Optional. Written by tools/fetch_static.py (WorldPop 2020). Note: WorldPop overestimates
+#             Nepal's census population.
+
+# obstacle = "../boundaries/obstacles.geojson"
+# obstacle_experiment = true
+#   What:     polygons turned into solid cells (no air or PM passes through), for idealised experiments.
+#   Effect:   blocks advection and diffusion across those cells' faces. obstacle_experiment must be true to declare
+#             that this is deliberate — real mountains are NOT obstacles (air flows over them).
+#   Accepts:  GeoJSON path; obstacle_experiment true/false (default false).
+
+
+# =====================================================================================================================
+[forcing]
+# Meteorology: wind (required), temperature, rain, boundary-layer height, orography. REQUIRED section.
+# =====================================================================================================================
+
+dataset = "era5_single_levels"
+#   What:     which dataset the forcing file is.
+#   Effect:   the file is checked against it: era5_single_levels needs u100/v100 at 100 m and 0.25°; era5_land needs
+#             u10/v10 at 10 m and 0.1°; layer_mean is an independently supplied layer-mean wind. Mislabelled files are
+#             rejected.
+#   Accepts:  "era5_single_levels" | "era5_land" | "layer_mean"
+
+path = "../era5/era5_kanchanpur_week_2020_20191227T23_20200104T01.nc"
+#   What:     the forcing file.
+#   Effect:   must cover the whole grid (no extrapolation) and the run period; tools/cds_pull.py writes exactly that.
+#   Accepts:  NetCDF (CF) or CSV path.
+
+format = "netcdf"
+#   What:     file format.
+#   Accepts:  "netcdf" | "csv" (CSV needs a [forcing.csv] table and a complete lat × lon × time lattice).
+
+wind_reference_height_m = 100.0
+#   What:     height of the wind data above the MODEL surface (not above sea level).
+#   Effect:   checked against the dataset (100 for ERA5 single levels, 10 for ERA5-Land).
+#   Accepts:  number [m]. Required for the ERA5 datasets.
+
+wind_representation = "height_above_model_surface"
+#   What:     what the wind represents.
+#   Accepts:  "height_above_model_surface" (ERA5) | "layer_mean" (dataset = "layer_mean")
+
+native_resolution_deg = 0.25
+#   What:     native grid spacing of the dataset, in degrees (metadata; checked for ERA5).
+#   Accepts:  number. Examples: 0.25 (ERA5), 0.1 (ERA5-Land)
+
+time_interpolation = "linear"
+#   What:     how hourly winds (and temperature, blh) are filled in between hours.
+#   Effect:   "linear" (default) or "pchip" (smoother curves, no overshoot). Not sub-hourly physics either way.
+#   Accepts:  "linear" | "pchip"
+
+max_gap_s = 3600.0
+#   What:     largest allowed gap between consecutive forcing times.
+#   Effect:   a missing hour is an error rather than being interpolated across.
+#   Accepts:  positive number [s]   (default 3600). Examples: 3600 (hourly data), 10800 (3-hourly data)
+
+coverage = "error"
+#   What:     policy when forcing does not cover the grid or period. Only "error" exists (stop with a message).
+
+
+[forcing.variables]
+# Maps model quantities to variable names inside the forcing file.
+
+u = "u100"
+#   What:     eastward wind variable.  Accepts: variable name. Examples: "u100" (ERA5), "u10" (ERA5-Land)
+v = "v100"
+#   What:     northward wind variable. Accepts: variable name. Examples: "v100", "v10"
+
+temperature = "t2m"
+#   What:     2 m temperature [K]. Effect: saved and shown as a diagnostic only. Optional.
+
+precipitation = "tp"
+#   What:     total precipitation [m]. Effect: diagnostic, and drives wet removal only with removal.wet_law =
+#             "power_law". Optional, but needs a [forcing.precipitation] table when present.
+
+mixing_depth = "blh"
+#   What:     ERA5 boundary-layer height [m].
+#   Effect:   makes H vary in time and space instead of grid.mixing_depth_m. When H grows, air (and PM) is entrained
+#             from a residual-layer reservoir or from concentration.aloft; when H shrinks, air is detrained into the
+#             reservoir. Strong influence on night/day concentrations. Optional (needs cds_pull --all).
+
+# orography = "z"
+#   What:     ERA5 surface geopotential [m²/s²] — the terrain ERA5's wind and blh refer to.
+#   Effect:   required by [forcing.terrain] enabled = true. Optional (needs cds_pull --all; this example's file lacks it).
+
+
+[forcing.terrain]
+enabled = false
+#   What:     terrain steering of the ERA5 wind.
+#   Effect:   true → the wind is adjusted to conserve air mass below a lid (ERA5 orography + blh): it flows around
+#             ridges that rise above the lid and is slowed where little depth remains. Needs grid.dem and
+#             forcing.variables mixing_depth and orography. Useful in valleys (e.g. Kathmandu); slower setup.
+#   Accepts:  true | false   (default false)
+
+min_depth_m = 10.0
+#   What:     smallest air depth kept below the lid over the highest terrain.
+#   Effect:   prevents zero-depth cells. Accepts: positive number [m] (default 10).
+
+
+[forcing.mixing_depth]
+min_m = 50.0
+#   What:     floor applied to ERA5 blh.
+#   Effect:   ERA5 blh can drop to ~10 m on calm nights, which would make concentrations explode; this caps that.
+#   Accepts:  positive number [m] (default 50).
+max_m = 3000.0
+#   What:     ceiling applied to ERA5 blh.  Accepts: number [m] > min_m (default 3000).
+
+
+[forcing.precipitation]
+accumulation = "hourly_interval"
+#   What:     how the precipitation variable accumulates.
+#   Effect:   converts totals into hourly rates. "hourly_interval": each value is the depth over the previous hour
+#             (ERA5 single levels). "since_reset": running total that restarts at reset_hours_utc (ERA5-Land, reset 0).
+#   Accepts:  "hourly_interval" | "since_reset"
+
+reset_hours_utc = []
+#   What:     UTC hours at which a "since_reset" accumulation restarts.  Accepts: list of ints. Examples: [], [0]
+
+units = "m"
+#   What:     units of the precipitation variable.  Accepts: "m" | "mm"
+
+
+[forcing.K]
+value = 300
+#   What:     horizontal eddy diffusivity K [m²/s] (turbulent mixing between neighbouring cells).
+#   Effect:   larger → smoother, more spread-out plumes. Note: at 1 km cells the numerical scheme already smears at
+#             ~hundreds of m²/s, so K below that has little visible effect.
+#   Accepts:  number ≥ 0 [m²/s]. Give value OR file.
+#   Examples: 50, 300, 1000
+# file = "K_field.npy"
+#   What:     K from a file instead: .npy (ny, nx) static map, or .npz with arrays t_s (seconds) and K (nt, ny, nx).
+# policy = "linear"
+#   What:     time interpolation of a timed K file.  Accepts: "linear" | "previous" (step changes).
+
+
+# [forcing.csv]
+#   Required only when format = "csv". The CSV must have one row per (time, lat, lon) with no gaps or duplicates.
+# time_column = "time"               # column with timestamps
+# lat_column = "lat"                 # column with latitude [deg N]
+# lon_column = "lon"                 # column with longitude [deg E]
+# time_zone = "UTC"                  # only "UTC" is accepted
+# units = { u = "m/s", v = "m/s" }   # declared units per mapped variable (wind "m/s", temperature "K", precipitation "m"/"mm")
+
+
+# =====================================================================================================================
+[concentration]
+# Starting and background PM2.5. ERA5 has no PM: these come from you (or e.g. CAMS). REQUIRED section.
+# =====================================================================================================================
+
+species = "PM2.5"
+#   What:     the tracer. Only "PM2.5" exists (passive, primary — no chemistry).
+
+units = "ug/m3"
+#   What:     concentration units. Only "ug/m3".
+
+initial = 15.0
+#   What:     concentration everywhere at t = 0 [µg/m³].
+#   Effect:   matters for the first hours only (it is flushed out by wind and removal); use a spin-up period.
+#   Accepts:  number ≥ 0, or a .npy file of shape (ny, nx).
+#   Examples: 15.0, 60.0, "initial_field.npy"
+
+aloft = 12.0
+#   What:     concentration of the air above the layer [µg/m³].
+#   Effect:   enters the layer where winds diverge (top_exchange) and when H grows (entrainment). Required for
+#             top_exchange; 0 is allowed. Strongly influences the regional background.
+#   Accepts:  number ≥ 0, or a .npy file (ny, nx).
+#   Examples: 0, 12.0, 30.0
+
+
+# =====================================================================================================================
+# [boundary.<side>]  — one table per edge of the grid: west, east, south, north. ALL FOUR are required.
+# =====================================================================================================================
+
+[boundary.west]
+advection = "open"
+#   What:     what the wind does at this edge.
+#   Effect:   "open": air passes freely — inflow faces bring `inflow`, outflow faces carry the edge cell out.
+#             "closed": a wall (no air or PM crosses). "periodic": air leaving the opposite edge re-enters here
+#             (must be set on BOTH west and east, or both south and north; idealised tests only).
+#   Accepts:  "open" | "closed" | "periodic"
+
+inflow = 50.0
+#   What:     PM2.5 concentration of air entering across this edge [µg/m³]. Required for "open".
+#   Effect:   in most runs this edge inflow dominates the domain's PM budget — it largely sets the background level.
+#   Accepts:  number ≥ 0, or a .npy vector with one value per edge cell (west/east: ny values, ordered south→north;
+#             south/north: nx values, ordered west→east).
+#   Examples: 15.0, 50.0, "west_inflow.npy"
+
+diffusion = "zero_gradient"
+#   What:     turbulent mixing across this edge.
+#   Effect:   "zero_gradient" (default for open): no mixing across the edge.
+#             "dirichlet": mixes toward a fixed outside concentration `value` [µg/m³] (flux = 2KH(value − C_edge)).
+#             "flux": a prescribed outward PM flux `value` [µg/m²/s] (positive = leaving).
+#             "none" (closed edges) / "periodic" (periodic edges) are set automatically.
+#   Accepts:  "zero_gradient" | "dirichlet" | "flux" | "none" | "periodic"
+
+# value = 50.0
+#   What:     the Dirichlet concentration [µg/m³] or the outward flux [µg/m²/s]; only with diffusion = "dirichlet"/"flux".
+#   Accepts:  number or .npy vector (same ordering as inflow).
+
+[boundary.east]
+advection = "open"
+inflow = 15.0
+
+[boundary.south]
+advection = "open"
+inflow = 20.0
+
+[boundary.north]
+advection = "open"
+inflow = 10.0
+
+
+# =====================================================================================================================
+[removal]
+# How PM2.5 leaves the air: dry deposition to the ground and wet scavenging by rain. REQUIRED section.
+# Removal rate k = v_d / H + k_wet, applied as an exact exponential each step.
+# =====================================================================================================================
+
+dry_velocity_m_per_s = 0.0015
+#   What:     dry-deposition velocity v_d over open land [m/s].
+#   Effect:   removal rate v_d/H; lifetime H/v_d (H = 50 m, v_d = 0.0015 → ~9 h). Too large values (e.g. 0.05) make
+#             plumes vanish within minutes.
+#   Accepts:  number ≥ 0 [m/s] (0 disables). Typical PM2.5: 0.001–0.002.
+
+dry_velocity_forest_m_per_s = 0.006
+#   What:     v_d over tree canopy [m/s]; blended per cell by forest fraction f: v_d = open × (1 − f) + forest × f.
+#   Effect:   faster removal over forests. Optional; needs grid.forest.
+#   Accepts:  number ≥ 0 [m/s]. Typical: 0.004–0.01.
+
+wet_law = "none"
+#   What:     how rain removes PM.
+#   Effect:   "none": rain has no effect. "constant": k_wet = kwet_per_s always. "power_law": k_wet = a_per_s × P^b
+#             with P in mm/h (needs a precipitation variable). Use only coefficients from a published study.
+#   Accepts:  "none" | "constant" | "power_law"
+# kwet_per_s = 1e-5          # constant wet removal rate [1/s]; only with wet_law = "constant"
+# a_per_s = 1e-5             # removal rate at 1 mm/h [1/s]; only with "power_law"
+# b = 0.7                    # rain-intensity exponent (typically < 1); only with "power_law"
+
+
+# =====================================================================================================================
+# [[sources]]  — repeat this block once per emission source. Optional (a run with no sources is allowed).
+# =====================================================================================================================
+#  rate can be:
+#    * a number                                   rate = 4e6
+#    * an expression in t (seconds since start)   rate = "4e6*(1 + 0.1*cos(2*pi*(t - 72000)/86400))"
+#        allowed: + - * / **, ( ), numbers, pi, e, t, sin cos tan exp log sqrt tanh abs min max
+#        multiplication must be explicit: 3*(...) not 3(...); no if/else — use a table for on/off switching
+#    * a table                                    rate = { table = "kiln_schedule.csv", interpolation = "previous" }
+#        CSV columns elapsed_s,rate covering the whole run; "previous" = steps, "linear" = ramps
+#  The rate is checked to be finite and ≥ 0 over the whole run before it starts.
+#  Unit help: 1 tonne/year ≈ 3.17e4 µg/s; 1 g/s = 1e6 µg/s.  Local time in Nepal = UTC+5:45 → hour h ↔ t = (h−5.75)·3600.
+
+[[sources]]
+id = "brick_kiln_1"
+#   What:     unique name for the source (shown in the viewer and diagnostics).
+
+kind = "point"
+#   What:     source geometry.
+#   Effect:   "point": all emission into the cell containing (lon, lat). "area": spread over cells (uniformly, or by
+#             population). "boundary": injected along selected edge faces, regardless of wind.
+#   Accepts:  "point" | "area" | "boundary"
+
+lon = 80.20
+lat = 28.82
+#   What:     location of a point source [degrees E / N]. Required for kind = "point"; must lie inside the grid.
+
+units = "ug/s"
+#   What:     units of rate. point and boundary: "ug/s". area: "ug/m2/s" (uniform) or "ug/s" (population-weighted total).
+
+rate = "4e6*(1 + 0.1*cos(2*pi*(t - 72000)/86400) + 0.05*sin(2*pi*t/10800))"
+#   What:     emission rate (see the formats above).
+#   Effect:   mass added per second; near-source concentration ≈ rate / (H × h × (wind + k·h)).
+#   Examples: 4e6 (≈15 brick kilns, 4 g/s), a burn pulse:
+#             "4e7*(0.5 + 0.5*tanh((t - 27000)/900))*exp(-max(t - 27000, 0)/7200)"
+
+[[sources]]
+id = "town_traffic"
+kind = "area"
+distribution = "population"
+#   What:     how an area source is spread.
+#   Effect:   "uniform" (default): rate [ug/m2/s] applied to every cell. "population": a total rate [ug/s] split
+#             between cells in proportion to population density (needs grid.population).
+#   Accepts:  "uniform" | "population"
+min_population_density = 1000.0
+#   What:     only cells at least this dense receive emissions when distribution = "population" [people/km²].
+#   Accepts:  number ≥ 0 (default 0). Examples: 300 (towns), 3000 (dense urban)
+units = "ug/s"
+rate = "2e6*(1 + 0.5*cos(2*pi*(t - 32400)/86400))"
+
+[[sources]]
+id = "border_inflow"
+kind = "boundary"
+side = "south"
+#   What:     which edge a boundary source injects through.  Accepts: "west" | "east" | "south" | "north"
+span = [20, 60]
+#   What:     face indices [start, stop) along that edge (west/east count rows from the south, south/north count
+#             columns from the west). Optional; default = the whole edge.
+units = "ug/s"
+rate = 1e6
+#   Effect:   total PM injected through those faces per second, independent of wind (unlike boundary inflow).
+
+
+# =====================================================================================================================
+[viewer]
+# Appearance of the playback window and MP4. Optional section — defaults apply when omitted.
+# =====================================================================================================================
+
+plot_mask = "roi"
+#   What:     "roi" fades cells outside the district; "none" shows all cells equally.  (default "roi")
+
+color_limits = [0.0, 80.0]
+#   What:     fixed colour scale for PM2.5 [µg/m³] (same for every frame).
+#   Default:  0 to the run's maximum.  Examples: [0, 80], [0, 200]
+
+arrow_stride = 4
+#   What:     draw one wind arrow every N cells.  Effect: larger → fewer, more generalised arrows. (default 4)
+
+arrow_length = 0.04
+#   What:     arrow length for the run's fastest wind, as a fraction of the pane width. (default 0.04)
+
+arrow_width = 0.0025
+#   What:     arrow shaft thickness as a fraction of the pane width. (default 0.0025)
+
+fps = 10.0
+#   What:     playback and MP4 frame rate [frames/s]. (default 10)
+
+
+# =====================================================================================================================
+[Forest-Population]
+# The viewer's third pane: forest, population and exposure. Optional; needs grid.forest / grid.population.
+# =====================================================================================================================
+
+toggle_forest = true
+#   What:     show the forest-fraction layer. (true | false, default true)
+toggle_population = true
+#   What:     show population-density contours. (true | false, default true)
+box_population_impact = true
+#   What:     draw red boxes around populated zones where PM2.5 exceeds the threshold, with an exposed-people count.
+concentration_threshold_ug_m3 = 50.0
+#   What:     PM2.5 threshold for the exposure boxes [µg/m³]. (default 50). Examples: 15 (WHO 24 h guideline), 50, 100
+min_population_density = 100.0
+#   What:     cells below this density are ignored for exposure [people/km²]. (default 100)
+zone_size_km = 5.0
+#   What:     size of the zones used to group exposed cells into boxes [km]. (default 5)
+
+
+# =====================================================================================================================
+[report]
+# Post-run report. Optional section.
+# =====================================================================================================================
+
+histogram_bins = 40
+#   What:     number of bins in the 5-snapshot histogram strips (outputs/images/<date>/). (default 40)
+
+# observations = "../observations/stations.csv"
+#   What:     optional station PM2.5 CSV (station_id, lon, lat, time_utc, pm25) compared with the model after the run
+#             (MAE / RMSE / bias vs persistence and background). Not a validation without agreed thresholds.
+
+evaluation_windows = []
+#   What:     reserved list of evaluation windows (strings); currently informational.

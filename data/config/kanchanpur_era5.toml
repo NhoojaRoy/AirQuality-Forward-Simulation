@@ -1,0 +1,128 @@
+# Layer-2D PM2.5 run configuration — Kanchanpur with real ERA5 forcing.
+# 1. Pull forcing:  uv run python -m tools.cds_pull data/config/kanchanpur_era5.toml
+#    (credentials: CDSAPI_URL / CDSAPI_KEY or ~/.cdsapirc), then set [forcing] path to the printed file.
+# 2. Validate:      uv run python -m airquality.layer2d.config data/config/kanchanpur_era5.toml
+# 3. Run:           uv run python -m airquality.layer2d.run    data/config/kanchanpur_era5.toml
+#
+# Relative paths are resolved from this file's folder. Unknown keys are rejected.
+# Model assumptions (recorded with every run):
+#   * one well-mixed layer of fixed depth H above local ground; C is the 0–H mean (surface proxy)
+#   * the prescribed wind is a proxy for the layer-mean horizontal wind; no vertical velocity
+#   * top exchange is a diagnostic air-volume closure, not a measured vertical wind
+#   * primary passive PM2.5 only; no chemistry or secondary formation
+# PLACEHOLDERS: initial, aloft and boundary inflow concentrations below are not data — replace them
+# (e.g. with CAMS PM2.5) and add [[sources]] from an emission inventory before interpreting results.
+
+[run]
+label = "kanchanpur_era5"
+output_root = "../../outputs"           # reports -> outputs/reports, run data -> outputs/runs/<label>
+start_utc = "2025-12-15T00:00:00Z"      # UTC, must end in Z
+end_utc = "2025-12-16T00:00:00Z"        # give end_utc OR nsteps (nsteps × time_step_s), not both
+time_step_s = 120.0                     # requested solver step [s]
+output_interval_s = 3600.0              # saved-frame spacing [s]; does not control the physics step
+mode = "adaptive"                       # "adaptive" subdivides unsafe steps; "strict" fails with time/location/dt
+stability_safety = 0.9                  # require dt·(A_out + G_sum)/V <= this
+batch_frames = 5                        # saved frames per disk flush
+storage_dtype = "float32"               # "float32" | "float64" for saved frames; physics is float64
+closure = "top_exchange"                # "top_exchange" | "divergence_free"
+divergence_tolerance_per_s = 1e-9       # only used by divergence_free [1/s]
+max_ram_gb = 4.0                        # preflight fails above this memory estimate [GB]
+
+[region]
+geojson = "../boundaries/kanchanpur_osm.geojson"
+property = "name"                       # feature property used to select the district
+value = "Kanchanpur"
+crs = "EPSG:32644"                      # WGS 84 / UTM 44N (metres); footprint is checked against the zone
+buffer_m = 10000.0                      # padding around the district [m]; padded cells stay active
+
+[grid]
+cell_size_m = 1000.0                    # square cells [m]; or give nx/ny (both), optionally with cell_size_m
+# nx = 100
+# ny = 100
+mixing_depth_m = 50                  # fixed effective mixing depth H [m]
+dem = "../../DEM_Nepal/srtm_cgiar_nepal_boundary.img"
+dem_nodata = 0.0                        # this SRTM extract stores 0 outside Nepal
+dem_vertical_datum = "EGM96"            # SRTM heights are relative to the EGM96 geoid
+# forest = "landcover.tif"
+# forest_mode = "categorical"           # "fraction" (0–1 raster, area-averaged) or "categorical" (nearest, then fraction)
+# forest_classes = [10]                 # class codes counted as forest when categorical
+# obstacle = "obstacles.geojson"        # explicit solid cells — declared obstacle experiments only
+# obstacle_experiment = true
+
+[forcing]
+dataset = "era5_single_levels"          # "era5_single_levels" (u100/v100, 100 m, 0.25°) | "era5_land" (u10/v10, 10 m, 0.1°)
+                                        # | "layer_mean" (independently supplied layer-mean wind)
+path = "../era5/era5_kanchanpur_era5_20251214T23_20251216T01.nc"   # written by tools/cds_pull.py
+format = "netcdf"                       # "netcdf" (CF) | "csv" (complete rectangular lattice)
+wind_reference_height_m = 100.0         # metres above the MODEL surface, not above sea level
+wind_representation = "height_above_model_surface"   # or "layer_mean"
+native_resolution_deg = 0.25
+time_interpolation = "pchip"           # "linear" | "pchip" (smooth playback; not sub-hourly physics)
+max_gap_s = 3600.0                      # reject gaps longer than this [s]
+coverage = "error"                      # fail when forcing does not cover the run or the grid
+
+[forcing.variables]
+u = "u100"                              # eastward wind [m/s]
+v = "v100"                              # northward wind [m/s]
+temperature = "t2m"                     # 2 m temperature [K]; diagnostic only
+precipitation = "tp"                    # total precipitation [m]; diagnostic unless a wet law uses it
+
+[forcing.precipitation]
+accumulation = "hourly_interval"        # ERA5 single levels: depth over the previous hour
+reset_hours_utc = []
+units = "m"
+
+[forcing.K]
+value = 100                            # horizontal eddy diffusivity [m^2/s]; or file = "K.npy" (ny,nx) / "K.npz" (t_s, K)
+# policy = "linear"                     # timed K: "linear" | "previous"
+
+# [forcing.csv]                         # required when format = "csv"
+# time_column = "time"
+# lat_column = "lat"
+# lon_column = "lon"
+# time_zone = "UTC"
+# units = { u = "m/s", v = "m/s" }
+
+[concentration]
+species = "PM2.5"
+units = "ug/m3"
+initial = 15.0                          # PLACEHOLDER; scalar or .npy (ny,nx) [ug/m^3]; ERA5 does not supply PM
+aloft = 12.0                            # PLACEHOLDER; background above H for the top exchange [ug/m^3]
+
+[boundary.west]
+advection = "open"                      # "open" | "closed" | "periodic" (paired with east)
+inflow = 50.0                           # PLACEHOLDER; incoming C on inflow faces [ug/m^3]; scalar or .npy vector (south→north)
+diffusion = "zero_gradient"             # "zero_gradient" | "dirichlet" (value ug/m^3) | "flux" (value ug/m^2/s outward)
+
+[boundary.east]
+advection = "open"
+inflow = 15.0
+
+[boundary.south]
+advection = "open"
+inflow = 150                          # vectors here are ordered west→east
+
+[boundary.north]
+advection = "open"
+inflow = 0
+
+[removal]
+dry_velocity_m_per_s = 0.05            # dry deposition velocity v_d [m/s]; 0 disables
+wet_law = "none"                        # "none" | "constant" (kwet_per_s) | "power_law" (a_per_s, b; k = a·P[mm/h]^b) — needs a validated law
+
+[[sources]]                           # repeat per source; add from an emission inventory
+id = "brick_kiln"
+kind = "point"                        # "point" (lon/lat, ug/s) | "area" (ug/m2/s) | "boundary" (side/span, ug/s)
+lon = 80.20
+lat = 28.82
+units = "ug/s"
+rate = "(3e10*(1 + 0.6*cos(2*pi*(t - 8100)/86400)))"                         # number, allowlisted expression in t [s], or { table = "file.csv", interpolation = "previous" }
+
+[viewer]
+plot_mask = "roi"
+color_limits = [0.0, 200.0]              # fixed concentration scale [ug/m^3]
+arrow_stride = 4                           # how many boxes does one arrow represent? 8-10 produces larger generalized arrow representations
+fps = 10.0
+
+[report]
+histogram_bins = 40

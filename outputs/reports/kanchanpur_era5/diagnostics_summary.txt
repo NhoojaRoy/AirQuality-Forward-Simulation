@@ -1,0 +1,46 @@
+Layer-2D PM2.5 diagnostics — kanchanpur_era5 (completed)
+simulation date 2025-12-15; modeled UTC 2025-12-15T00:00:00Z -> 2025-12-16T00:00:00Z; 25 saved frames
+grid 69 x 86 @ 1000 m, H = fixed 50 m, EPSG:32644; active 5934, ROI 1618
+
+timing [s]
+  setup: grid+terrain I/O 0.146, meteorology I/O 0.186, remap 0.002
+  engine total 1.577; mean batch engine 0.300 (5 saved frames of integration, n=5)
+  write 0.066; render 1.948
+memory estimate 6.9 MB
+
+forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kanchanpur_era5_20251214T23_20251216T01.nc
+  wind 100.0 m, height_above_model_surface, native 0.25 deg, pchip in time
+timestep range [120.0, 120.0] s; substeps 720
+stability max: combined 0.610 at {'cell': [1, 1], 'x_m': 399500.0, 'y_m': 3149500.0, 'lon': 79.97341229628478, 'lat': 28.468215750974565, 't_s': 82800.0}; advective 0.568; diffusive 0.048
+
+PM budget [ug] (positive = into domain; deposition = loss)
+  boundary_advection    2.746433e+13
+  boundary_diffusion    0.000000e+00
+  top_exchange         -6.018355e+13
+  entrainment           0.000000e+00
+  emissions             2.592000e+15
+  boundary_injection    0.000000e+00
+  dry_deposition        2.525353e+15
+  wet_deposition        0.000000e+00
+  clipped               0.000000e+00
+  residual              6.323242e-02
+  mass_initial          4.450500e+12
+  mass_final            3.837818e+13
+  residual_layer_final  0.000000e+00
+
+histogram snapshots (nearest saved frame to 0/25/50/75/100% of duration)
+    0%: frame 0 at 2025-12-15T00:00:00Z (offset +0 s)
+   25%: frame 6 at 2025-12-15T06:00:00Z (offset +0 s)
+   50%: frame 12 at 2025-12-15T12:00:00Z (offset +0 s)
+   75%: frame 18 at 2025-12-15T18:00:00Z (offset +0 s)
+  100%: frame 24 at 2025-12-16T00:00:00Z (offset +0 s)
+
+warnings / limitations
+  - DEM missing over 44.8% of cells (outside DEM coverage); terrain diagnostics omit them
+  - forcing spacing ~28 km is >5x the 1000 m grid; winds cannot resolve terrain below that scale
+  - max slope 0.39 m/m; single-layer winds are a weak description over steep terrain
+  - Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.
+  - When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.
+  - Prescribed horizontal wind is a proxy for layer-mean wind; no vertical velocity is modelled.
+  - Top exchange is a diagnostic air-volume closure, not a measured vertical wind.
+  - Primary passive PM2.5 only; chemistry and secondary formation are outside this model.

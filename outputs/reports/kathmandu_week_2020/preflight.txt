@@ -1,0 +1,19 @@
+run kathmandu_week_2020: 2019-12-28 00:00:00Z -> 2020-01-04 00:00:00Z (adaptive)
+grid 124 x 100 @ 500 m, H = ERA5 blh clipped to [50, 3000] m, EPSG:32645
+cells: active 12400, ROI 1747 (reporting only, not walled), solid 0
+forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kathmandu_week_2020_20191227T23_20200104T01.nc
+  wind 100.0 m, height_above_model_surface, native 0.25 deg, time interpolation pchip
+  coverage -3600..608400 s; 169 knots checked
+stability: min allowed dt 26.91 s at t=579600 s; requested 300 s
+memory estimate 52.2 MB
+setup timings: grid_and_terrain_s=0.13, meteorology_io_s=0.20, remap_s=0.00
+assumptions:
+  - Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.
+  - When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.
+  - Prescribed horizontal wind is a proxy for layer-mean wind; no vertical velocity is modelled.
+  - Top exchange is a diagnostic air-volume closure, not a measured vertical wind.
+  - Primary passive PM2.5 only; chemistry and secondary formation are outside this model.
+warnings:
+  - forcing spacing ~28 km is >5x the 500 m grid; winds cannot resolve terrain below that scale
+  - winds steered by terrain: ERA5 wind adjusted to conserve mass below the lid (ERA5 orography + blh); flow is scaled down where terrain rises above the lid
+  - max slope 0.84 m/m; single-layer winds are a weak description over steep terrain

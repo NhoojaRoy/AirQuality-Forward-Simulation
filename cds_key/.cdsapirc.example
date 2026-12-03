@@ -1,0 +1,11 @@
+# Copernicus Climate Data Store (CDS) credentials template.
+# 1. Create a free account at https://cds.climate.copernicus.eu and log in.
+# 2. Accept the licence of "ERA5 hourly data on single levels from 1940 to present".
+# 3. Copy your personal access token from your CDS profile page.
+# 4. Copy this file to cds_key/.cdsapirc (same folder, no ".example"), paste the token below,
+#    and restrict it: chmod 600 cds_key/.cdsapirc
+# cds_key/.cdsapirc is gitignored; never commit your real key.
+
+
+url: https://cds.climate.copernicus.eu/api
+key: <your-personal-access-token>

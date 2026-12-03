@@ -1,0 +1,200 @@
+# Layer-2D PM2.5 run configuration — Kanchanpur with real ERA5 forcing.
+# 1. Pull forcing:  uv run python -m tools.cds_pull data/config/kanchanpur_era5.toml
+#    (credentials: CDSAPI_URL / CDSAPI_KEY or ~/.cdsapirc), then set [forcing] path to the printed file.
+# 2. Validate:      uv run python -m airquality.layer2d.config data/config/kanchanpur_era5.toml
+# 3. Run:           uv run python -m airquality.layer2d.run    data/config/kanchanpur_era5.toml
+#
+# Relative paths are resolved from this file's folder. Unknown keys are rejected.
+# Model assumptions (recorded with every run):
+#   * one well-mixed layer of fixed depth H above local ground; C is the 0–H mean (surface proxy)
+#   * the prescribed wind is a proxy for the layer-mean horizontal wind; no vertical velocity
+#   * top exchange is a diagnostic air-volume closure, not a measured vertical wind
+#   * primary passive PM2.5 only; no chemistry or secondary formation
+# PLACEHOLDERS: initial, aloft and boundary inflow concentrations below are not data — replace them
+# (e.g. with CAMS PM2.5) and add [[sources]] from an emission inventory before interpreting results.
+
+[run]
+label = "kanchanpur_week_2020"
+output_root = "../../outputs"           # reports -> outputs/reports, run data -> outputs/runs/<label>
+start_utc = "2019-12-28T00:00:00Z"      # UTC, must end in Z
+end_utc = "2020-01-04T00:00:00Z"        # give end_utc OR nsteps (nsteps × time_step_s), not both
+time_step_s = 43200.0                     # requested solver step [s]
+output_interval_s = 1500             # saved-frame spacing [s]; does not control the physics step
+mode = "adaptive"                       # "adaptive" subdivides unsafe steps; "strict" fails with time/location/dt
+stability_safety = 0.9                  # require dt·(A_out + G_sum)/V <= this
+batch_frames = 5                        # saved frames per disk flush
+storage_dtype = "float32"               # "float32" | "float64" for saved frames; physics is float64
+closure = "top_exchange"                # "top_exchange" | "divergence_free"
+divergence_tolerance_per_s = 1e-9       # only used by divergence_free [1/s]
+max_ram_gb = 4.0                        # preflight fails above this memory estimate [GB]
+
+[region]
+geojson = "../boundaries/npl_adm2.geojson"         # geoBoundaries ADM2, the outline the census totals refer to
+property = "shapeName"                     # feature property used to select the district
+value = "Kanchanpur"
+crs = "EPSG:32644"                      # WGS 84 / UTM 44N (metres); footprint is checked against the zone
+buffer_m = 25000.0                      # padding around the district [m]; 25 km reaches the Indian fields to the south
+
+[grid]
+cell_size_m = 1000.0                    # square cells [m]; or give nx/ny (both), optionally with cell_size_m
+# nx = 100
+# ny = 100
+mixing_depth_m = 50                     # fixed H [m]; used only when [forcing.variables] has no mixing_depth
+dem = "../../DEM_Nepal/srtm_cgiar_nepal_boundary.img"
+dem_nodata = 0.0                        # this SRTM extract stores 0 outside Nepal
+dem_vertical_datum = "EGM96"            # SRTM heights are relative to the EGM96 geoid
+forest = "../landcover/worldcover2021_kanchanpur_week_2020.tif"   # ESA WorldCover 2021, from tools/fetch_static.py
+forest_mode = "categorical"             # "fraction" (0–1 raster, area-averaged) or "categorical" (nearest, then fraction)
+forest_classes = [10]                   # WorldCover 10 = tree cover
+population = "../population/worldpop2020_density_kanchanpur_week_2020.tif"   # WorldPop 2020 [people/km^2]
+# obstacle = "obstacles.geojson"        # explicit solid cells — declared obstacle experiments only
+# obstacle_experiment = true
+
+[forcing]
+dataset = "era5_single_levels"          # "era5_single_levels" (u100/v100, 100 m, 0.25°) | "era5_land" (u10/v10, 10 m, 0.1°)
+                                        # | "layer_mean" (independently supplied layer-mean wind)
+path = "../era5/era5_kanchanpur_week_2020_20191227T23_20200104T01.nc"   # written by tools/cds_pull.py
+format = "netcdf"                       # "netcdf" (CF) | "csv" (complete rectangular lattice)
+wind_reference_height_m = 100.0         # metres above the MODEL surface, not above sea level
+wind_representation = "height_above_model_surface"   # or "layer_mean"
+native_resolution_deg = 0.25
+time_interpolation = "pchip"           # "linear" | "pchip" (smooth playback; not sub-hourly physics)
+max_gap_s = 3600.0                      # reject gaps longer than this [s]
+coverage = "error"                      # fail when forcing does not cover the run or the grid
+
+[forcing.variables]
+u = "u100"                              # eastward wind [m/s]
+v = "v100"                              # northward wind [m/s]
+temperature = "t2m"                     # 2 m temperature [K]; diagnostic only
+precipitation = "tp"                    # total precipitation [m]; diagnostic unless a wet law uses it
+mixing_depth = "blh"                    # ERA5 boundary layer height [m] -> time- and space-varying H
+
+[forcing.mixing_depth]
+min_m = 50.0                            # floor for H [m]; ERA5 blh drops to ~10 m on calm winter nights
+max_m = 3000.0                          # ceiling for H [m]
+
+[forcing.precipitation]
+accumulation = "hourly_interval"        # ERA5 single levels: depth over the previous hour
+reset_hours_utc = []
+units = "m"
+
+[forcing.K]
+value = 300                            # horizontal eddy diffusivity [m^2/s]; or file = "K.npy" (ny,nx) / "K.npz" (t_s, K)
+# policy = "linear"                     # timed K: "linear" | "previous"
+
+# [forcing.csv]                         # required when format = "csv"
+# time_column = "time"
+# lat_column = "lat"
+# lon_column = "lon"
+# time_zone = "UTC"
+# units = { u = "m/s", v = "m/s" }
+
+[concentration]
+species = "PM2.5"
+units = "ug/m3"
+initial = 15.0                          # PLACEHOLDER; scalar or .npy (ny,nx) [ug/m^3]; ERA5 does not supply PM
+aloft = 12.0                            # PLACEHOLDER; background above H for the top exchange [ug/m^3]
+
+[boundary.west]
+advection = "open"                      # "open" | "closed" | "periodic" (paired with east)
+inflow = 50.0                           # PLACEHOLDER; incoming C on inflow faces [ug/m^3]; scalar or .npy vector (south→north)
+diffusion = "zero_gradient"             # "zero_gradient" | "dirichlet" (value ug/m^3) | "flux" (value ug/m^2/s outward)
+
+[boundary.east]
+advection = "open"
+inflow = 15.0
+
+[boundary.south]
+advection = "open"
+inflow = 150                          # vectors here are ordered west→east
+
+[boundary.north]
+advection = "open"
+inflow = 0
+
+[removal]
+dry_velocity_m_per_s = 0.0015          # PM2.5 dry deposition over open land [m/s] (~0.1-0.2 cm/s); 0 disables
+dry_velocity_forest_m_per_s = 0.006     # over tree canopy [m/s]; v_d = open*(1-f) + forest*f with forest fraction f
+wet_law = "none"                        # "none" | "constant" (kwet_per_s) | "power_law" (a_per_s, b; k = a·P[mm/h]^b) — needs a validated law
+
+# Sources are synthetic. t is seconds since start_utc (2019-12-28T00:00Z); Nepal = UTC+5:45, India = UTC+5:30.
+# Kilns fire continuously with a night-time peak and fuel-feeding fluctuations; burns ignite over ~15 min and smoulder out (e-fold 2 h).
+# Magnitudes (order-of-magnitude estimates, replace with an inventory when available):
+#   kiln: ~25,000 bricks/day x 3 kg x ~0.3 g PM2.5/kg fired brick (reported ~0.1-1 g/kg) ~ 0.26 g/s ~ 2.6e5 ug/s per kiln;
+#         fixed-chimney kilns fire around the clock, so the daily swing is small (+/-10%).
+#   field burning per 1 km cell: ~10 ha x 5 t/ha residue x 0.8 burned x ~8 g PM2.5/kg ~ 320 kg per event;
+#         with a 2 h e-fold, peak = mass / 7200 s ~ 4.4e7 ug/s. 1 t/yr ~ 3.17e4 ug/s.
+
+[[sources]]
+id = "brick_kiln_1"                     # ~15-kiln cluster near Bhimdatta (Mahendranagar), ~4 g/s
+kind = "point"
+lon = 80.20
+lat = 28.82
+units = "ug/s"
+rate = "4e6*(1 + 0.1*cos(2*pi*(t - 72000)/86400) + 0.05*sin(2*pi*t/10800) + 0.03*sin(2*pi*t/27000 + 1))"
+
+[[sources]]
+id = "brick_kiln_2"                     # ~10-kiln Belauri cluster, ~2.5 g/s; season firing starts 29 Dec 06Z
+kind = "point"
+lon = 80.34
+lat = 28.68
+units = "ug/s"
+rate = "2.5e6*(0.5 + 0.5*tanh((t - 108000)/7200))*(1 + 0.1*cos(2*pi*(t - 68400)/86400) + 0.04*sin(2*pi*t/14400 + 2))"
+
+[[sources]]
+id = "arb_pilibhit_1"                   # India, burns 28 Dec 07:30Z and 30 Dec 08:30Z
+kind = "point"
+lon = 80.12
+lat = 28.42
+units = "ug/s"
+rate = "4.5e7*(0.5 + 0.5*tanh((t - 27000)/900))*exp(-max(t - 27000, 0)/7200) + 3.5e7*(0.5 + 0.5*tanh((t - 203400)/900))*exp(-max(t - 203400, 0)/7200)"
+
+[[sources]]
+id = "arb_pilibhit_2"                   # India, burns 28 Dec 09:00Z and 31 Dec 08:00Z
+kind = "point"
+lon = 80.26
+lat = 28.46
+units = "ug/s"
+rate = "3.5e7*(0.5 + 0.5*tanh((t - 32400)/900))*exp(-max(t - 32400, 0)/7200) + 4.5e7*(0.5 + 0.5*tanh((t - 288000)/900))*exp(-max(t - 288000, 0)/7200)"
+
+[[sources]]
+id = "arb_kheri_1"                      # India, burns 29 Dec 08:00Z and 30 Dec 10:00Z
+kind = "point"
+lon = 80.40
+lat = 28.42
+units = "ug/s"
+rate = "6e7*(0.5 + 0.5*tanh((t - 115200)/900))*exp(-max(t - 115200, 0)/7200) + 3e7*(0.5 + 0.5*tanh((t - 208800)/900))*exp(-max(t - 208800, 0)/7200)"
+
+[[sources]]
+id = "arb_kheri_2"                      # India, burns 29 Dec 09:30Z and 2 Jan 08:00Z
+kind = "point"
+lon = 80.52
+lat = 28.50
+units = "ug/s"
+rate = "4.5e7*(0.5 + 0.5*tanh((t - 120600)/900))*exp(-max(t - 120600, 0)/7200) + 4.5e7*(0.5 + 0.5*tanh((t - 374400)/900))*exp(-max(t - 374400, 0)/7200)"
+
+[[sources]]
+id = "arb_kheri_3"                      # India, burns 31 Dec 09:30Z and 3 Jan 08:30Z
+kind = "point"
+lon = 80.36
+lat = 28.52
+units = "ug/s"
+rate = "5e7*(0.5 + 0.5*tanh((t - 293400)/900))*exp(-max(t - 293400, 0)/7200) + 3.5e7*(0.5 + 0.5*tanh((t - 462600)/900))*exp(-max(t - 462600, 0)/7200)"
+
+[viewer]
+plot_mask = "roi"
+color_limits = [0.0, 200.0]              # fixed concentration scale [ug/m^3]
+arrow_stride = 6                           # how many boxes does one arrow represent? 8-10 produces larger generalized arrow representations
+arrow_length = 0.12                        # arrow length for the run's fastest wind, as a fraction of the pane width (default 0.04)
+arrow_width = 0.005                        # shaft thickness as a fraction of the pane width (default 0.0025)
+fps = 10.0
+
+[Forest-Population]
+toggle_forest = true                    # forest fraction layer in the third viewer pane (true/false)
+toggle_population = true                # population density layer (true/false)
+box_population_impact = true            # red boxes around populated zones above the threshold (true/false)
+concentration_threshold_ug_m3 = 50.0    # PM2.5 threshold for the exposure boxes [ug/m^3]
+min_population_density = 100.0          # only cells at least this dense count as populated [people/km^2]
+
+[report]
+histogram_bins = 40

@@ -1,0 +1,19 @@
+run kanchanpur_week_2020: 2019-12-28 00:00:00Z -> 2020-01-04 00:00:00Z (adaptive)
+grid 98 x 112 @ 1000 m, H = ERA5 blh clipped to [50, 3000] m, EPSG:32644
+cells: active 10976, ROI 1662 (reporting only, not walled), solid 0
+forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kanchanpur_week_2020_20191227T23_20200104T01.nc
+  wind 100.0 m, height_above_model_surface, native 0.25 deg, time interpolation pchip
+  coverage -3600..608400 s; 169 knots checked
+stability: min allowed dt 70.86 s at t=439200 s; requested 43200 s
+memory estimate 46.2 MB
+setup timings: grid_and_terrain_s=0.24, meteorology_io_s=0.20, remap_s=0.01
+assumptions:
+  - Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.
+  - When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.
+  - Prescribed horizontal wind is a proxy for layer-mean wind; no vertical velocity is modelled.
+  - Top exchange is a diagnostic air-volume closure, not a measured vertical wind.
+  - Primary passive PM2.5 only; chemistry and secondary formation are outside this model.
+warnings:
+  - DEM missing over 52.4% of cells (outside DEM coverage); terrain diagnostics omit them
+  - forcing spacing ~28 km is >5x the 1000 m grid; winds cannot resolve terrain below that scale
+  - max slope 0.44 m/m; single-layer winds are a weak description over steep terrain

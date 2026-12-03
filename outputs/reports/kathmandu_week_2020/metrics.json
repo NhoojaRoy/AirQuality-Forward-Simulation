@@ -1,0 +1,280 @@
+{
+ "label": "kathmandu_week_2020",
+ "status": "completed",
+ "simulation_date": "2019-12-28",
+ "modeled_utc": [
+  "2019-12-28T00:00:00Z",
+  "2020-01-04T00:00:00Z"
+ ],
+ "grid": {
+  "crs": "EPSG:32645",
+  "x0": 306500.0,
+  "y0": 3040000.0,
+  "h": 500.0,
+  "nx": 124,
+  "ny": 100,
+  "mixing_depth_m": 50.0,
+  "mixing_depth": "ERA5 blh clipped to [50, 3000] m",
+  "roi_cells": 1747,
+  "active_cells": 12400
+ },
+ "frames": 405,
+ "timings_s": {
+  "grid_and_terrain_runtime": 0.1290020410087891,
+  "meteorology_io_runtime": 0.19793454196769744,
+  "remap_runtime": 0.0020013749599456787,
+  "engine_and_write_runtime": 49.519979875010904,
+  "engine_runtime": 48.23768662393559,
+  "write_runtime": 1.2822932510753162,
+  "render_runtime": 2.0926425420329906
+ },
+ "batch_engine": {
+  "definition": "5 saved frames of integration",
+  "samples": 81,
+  "mean_runtime": 0.5825245334827168
+ },
+ "memory_estimate_bytes": 52160576,
+ "forcing": {
+  "dataset": "era5_single_levels",
+  "path": "/Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kathmandu_week_2020_20191227T23_20200104T01.nc",
+  "format": "netcdf",
+  "variables": {
+   "u": "u100",
+   "v": "v100",
+   "temperature": "t2m",
+   "precipitation": "tp",
+   "mixing_depth": "blh",
+   "orography": "z"
+  },
+  "units": {
+   "u": "m s**-1",
+   "v": "m s**-1",
+   "temperature": "K",
+   "precipitation": "m",
+   "mixing_depth": "m",
+   "orography": "m**2 s**-2"
+  },
+  "source_attrs": {
+   "Conventions": "CF-1.7",
+   "institution": "European Centre for Medium-Range Weather Forecasts",
+   "history": "2026-12-02T19:25 GRIB to CDM+CF via cfgrib-0.9.15.1/ecCodes-2.48.2 with {\"source\": \"tmpx5n39x_g/data.grib\", \"filter_by_keys\": {\"stream\": [\"oper\"], \"stepType\": [\"instant\"]}, \"encode_cf\": [\"parameter\", \"time\", \"geography\", \"vertical\"]}"
+  },
+  "wind_reference_height_m": 100.0,
+  "wind_representation": "height_above_model_surface",
+  "native_resolution_deg": 0.25,
+  "input_spacing_deg": [
+   0.25,
+   0.25
+  ],
+  "time_interpolation": "pchip",
+  "coverage_utc": [
+   "2019-12-27T23:00:00.000000000",
+   "2020-01-04T01:00:00.000000000"
+  ]
+ },
+ "dt_range_s": [
+  16.347821650793776,
+  115.38461538461539
+ ],
+ "substeps_total": 10920,
+ "stability_max": {
+  "combined": 0.8999928203678035,
+  "advective": 0.7690122461458467,
+  "diffusive": 0.5538461538461538,
+  "combined_location": {
+   "cell": [
+    81,
+    83
+   ],
+   "x_m": 348250.0,
+   "y_m": 3080750.0,
+   "lon": 85.4589452189579,
+   "lat": 27.842872149113248,
+   "t_s": 54000.0
+  }
+ },
+ "budget_ug": {
+  "boundary_advection": 251900893391487.66,
+  "boundary_diffusion": 0.0,
+  "top_exchange": -129507833158206.72,
+  "entrainment": -23616613689948.996,
+  "emissions": 38106688690531.8,
+  "boundary_injection": 0.0,
+  "dry_deposition": 141677968087779.25,
+  "wet_deposition": 0.0,
+  "clipped": 0.0,
+  "residual": -0.3597702980041504,
+  "mass_initial": 6205176952301.862,
+  "mass_final": 1410344098386.3367,
+  "residual_layer_final": 109978877204291.73
+ },
+ "warnings": [
+  "forcing spacing ~28 km is >5x the 500 m grid; winds cannot resolve terrain below that scale",
+  "winds steered by terrain: ERA5 wind adjusted to conserve mass below the lid (ERA5 orography + blh); flow is scaled down where terrain rises above the lid",
+  "max slope 0.84 m/m; single-layer winds are a weak description over steep terrain"
+ ],
+ "assumptions": [
+  "Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.",
+  "When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.",
+  "Prescribed horizontal wind is a proxy for layer-mean wind; no vertical velocity is modelled.",
+  "Top exchange is a diagnostic air-volume closure, not a measured vertical wind.",
+  "Primary passive PM2.5 only; chemistry and secondary formation are outside this model."
+ ],
+ "histograms": {
+  "selection": [
+   {
+    "fraction": 0.0,
+    "target_s": 0.0,
+    "index": 0,
+    "actual_s": 0.0,
+    "offset_s": 0.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.25,
+    "target_s": 151200.0,
+    "index": 101,
+    "actual_s": 151500.0,
+    "offset_s": 300.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.5,
+    "target_s": 302400.0,
+    "index": 202,
+    "actual_s": 303000.0,
+    "offset_s": 600.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.75,
+    "target_s": 453600.0,
+    "index": 302,
+    "actual_s": 453000.0,
+    "offset_s": -600.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 1.0,
+    "target_s": 604800.0,
+    "index": 404,
+    "actual_s": 604800.0,
+    "offset_s": 0.0,
+    "repeat_of": null
+   }
+  ],
+  "variables": {
+   "C": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_C.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     1.4163730144500732,
+     152.39675903320312,
+     40
+    ]
+   },
+   "speed": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_speed.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     0.0200259517878294,
+     8.210123062133789,
+     40
+    ]
+   },
+   "wind_u": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_wind_u.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     -4.715238571166992,
+     8.183954238891602,
+     40
+    ]
+   },
+   "wind_v": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_wind_v.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     -2.383946180343628,
+     3.625420570373535,
+     40
+    ]
+   },
+   "K": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_K.png",
+    "static": false,
+    "unchanged": true,
+    "bin_edges": [
+     299.5,
+     300.5,
+     40
+    ]
+   },
+   "temperature": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_temperature.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     275.8741760253906,
+     289.6134338378906,
+     40
+    ]
+   },
+   "precipitation": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_precipitation.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     0.0,
+     0.5858727097511292,
+     40
+    ]
+   },
+   "dem": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_dem.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     957.2068760612462,
+     2540.2514857059837,
+     40
+    ]
+   },
+   "forest": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_forest.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     0.0,
+     1.0,
+     40
+    ]
+   },
+   "H": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_H.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     50.0,
+     978.6832275390625,
+     40
+    ]
+   },
+   "population": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kathmandu_week_2020_hist_population.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     15.650988578796387,
+     38260.86328125,
+     40
+    ]
+   }
+  }
+ },
+ "observations": null
+}

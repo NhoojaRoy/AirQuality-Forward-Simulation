@@ -1,0 +1,278 @@
+{
+ "label": "kanchanpur_week_2020",
+ "status": "completed",
+ "simulation_date": "2019-12-28",
+ "modeled_utc": [
+  "2019-12-28T00:00:00Z",
+  "2020-01-04T00:00:00Z"
+ ],
+ "grid": {
+  "crs": "EPSG:32644",
+  "x0": 384000.0,
+  "y0": 3138000.0,
+  "h": 1000.0,
+  "nx": 98,
+  "ny": 112,
+  "mixing_depth_m": 50.0,
+  "mixing_depth": "ERA5 blh clipped to [50, 3000] m",
+  "roi_cells": 1662,
+  "active_cells": 10976
+ },
+ "frames": 405,
+ "timings_s": {
+  "grid_and_terrain_runtime": 0.23691804200643674,
+  "meteorology_io_runtime": 0.19729100004769862,
+  "remap_runtime": 0.009799042018130422,
+  "engine_and_write_runtime": 20.268489540962037,
+  "engine_runtime": 18.656648960954044,
+  "write_runtime": 1.6118405800079927,
+  "render_runtime": 2.124756791978143
+ },
+ "batch_engine": {
+  "definition": "5 saved frames of integration",
+  "samples": 81,
+  "mean_runtime": 0.21775938787808022
+ },
+ "memory_estimate_bytes": 46175680,
+ "forcing": {
+  "dataset": "era5_single_levels",
+  "path": "/Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kanchanpur_week_2020_20191227T23_20200104T01.nc",
+  "format": "netcdf",
+  "variables": {
+   "u": "u100",
+   "v": "v100",
+   "temperature": "t2m",
+   "precipitation": "tp",
+   "mixing_depth": "blh"
+  },
+  "units": {
+   "u": "m s**-1",
+   "v": "m s**-1",
+   "temperature": "K",
+   "precipitation": "m",
+   "mixing_depth": "m"
+  },
+  "source_attrs": {
+   "Conventions": "CF-1.7",
+   "institution": "European Centre for Medium-Range Weather Forecasts",
+   "history": "2026-12-02T18:48 GRIB to CDM+CF via cfgrib-0.9.15.1/ecCodes-2.48.2 with {\"source\": \"tmpip16oxy6/data.grib\", \"filter_by_keys\": {\"stream\": [\"oper\"], \"stepType\": [\"instant\"]}, \"encode_cf\": [\"parameter\", \"time\", \"geography\", \"vertical\"]}"
+  },
+  "wind_reference_height_m": 100.0,
+  "wind_representation": "height_above_model_surface",
+  "native_resolution_deg": 0.25,
+  "input_spacing_deg": [
+   0.25,
+   0.25
+  ],
+  "time_interpolation": "pchip",
+  "coverage_utc": [
+   "2019-12-27T23:00:00.000000000",
+   "2020-01-04T01:00:00.000000000"
+  ]
+ },
+ "dt_range_s": [
+  47.61904761902406,
+  300.0
+ ],
+ "substeps_total": 4455,
+ "stability_max": {
+  "combined": 0.8999474912690785,
+  "advective": 0.8141664416694019,
+  "diffusive": 0.36198697366539245,
+  "combined_location": {
+   "cell": [
+    110,
+    1
+   ],
+   "x_m": 385500.0,
+   "y_m": 3248500.0,
+   "lon": 79.82036206951247,
+   "lat": 29.360455139773602,
+   "t_s": 286500.0
+  }
+ },
+ "budget_ug": {
+  "boundary_advection": -200569984542448.28,
+  "boundary_diffusion": 0.0,
+  "top_exchange": 529719289329213.44,
+  "entrainment": 20807481001604.953,
+  "emissions": 6734037995345.444,
+  "boundary_injection": 0.0,
+  "dry_deposition": 363619344450694.0,
+  "wet_deposition": 0.0,
+  "clipped": 0.0,
+  "residual": -0.4480476379394531,
+  "mass_initial": 8432513347471.149,
+  "mass_final": 1503992680492.6533,
+  "residual_layer_final": 150494966456305.56
+ },
+ "warnings": [
+  "DEM missing over 52.4% of cells (outside DEM coverage); terrain diagnostics omit them",
+  "forcing spacing ~28 km is >5x the 1000 m grid; winds cannot resolve terrain below that scale",
+  "max slope 0.44 m/m; single-layer winds are a weak description over steep terrain"
+ ],
+ "assumptions": [
+  "Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.",
+  "When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.",
+  "Prescribed horizontal wind is a proxy for layer-mean wind; no vertical velocity is modelled.",
+  "Top exchange is a diagnostic air-volume closure, not a measured vertical wind.",
+  "Primary passive PM2.5 only; chemistry and secondary formation are outside this model."
+ ],
+ "histograms": {
+  "selection": [
+   {
+    "fraction": 0.0,
+    "target_s": 0.0,
+    "index": 0,
+    "actual_s": 0.0,
+    "offset_s": 0.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.25,
+    "target_s": 151200.0,
+    "index": 101,
+    "actual_s": 151500.0,
+    "offset_s": 300.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.5,
+    "target_s": 302400.0,
+    "index": 202,
+    "actual_s": 303000.0,
+    "offset_s": 600.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 0.75,
+    "target_s": 453600.0,
+    "index": 302,
+    "actual_s": 453000.0,
+    "offset_s": -600.0,
+    "repeat_of": null
+   },
+   {
+    "fraction": 1.0,
+    "target_s": 604800.0,
+    "index": 404,
+    "actual_s": 604800.0,
+    "offset_s": 0.0,
+    "repeat_of": null
+   }
+  ],
+  "variables": {
+   "C": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_C.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     0.1960538923740387,
+     52.71202087402344,
+     40
+    ]
+   },
+   "speed": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_speed.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     0.011630523949861526,
+     5.255228519439697,
+     40
+    ]
+   },
+   "wind_u": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_wind_u.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     -3.36191463470459,
+     1.6782196760177612,
+     40
+    ]
+   },
+   "wind_v": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_wind_v.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     -4.092984676361084,
+     0.6385434865951538,
+     40
+    ]
+   },
+   "K": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_K.png",
+    "static": false,
+    "unchanged": true,
+    "bin_edges": [
+     299.5,
+     300.5,
+     40
+    ]
+   },
+   "temperature": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_temperature.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     276.9290466308594,
+     290.93896484375,
+     40
+    ]
+   },
+   "precipitation": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_precipitation.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     0.0,
+     0.5255056619644165,
+     40
+    ]
+   },
+   "dem": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_dem.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     169.77425093769733,
+     1355.9218760656593,
+     40
+    ]
+   },
+   "forest": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_forest.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     0.0,
+     1.0,
+     40
+    ]
+   },
+   "H": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_H.png",
+    "static": false,
+    "unchanged": false,
+    "bin_edges": [
+     50.0,
+     549.1503295898438,
+     40
+    ]
+   },
+   "population": {
+    "path": "/Users/nhoojaroy/Desktop/AirQuality/outputs/images/2019-12-28/kanchanpur_week_2020_hist_population.png",
+    "static": true,
+    "unchanged": true,
+    "bin_edges": [
+     0.0,
+     7003.150289188979,
+     40
+    ]
+   }
+  }
+ },
+ "observations": null
+}

@@ -1,0 +1,12 @@
+font.family: CMU Bright
+font.weight: 500
+axes.titleweight: 500
+axes.labelweight: 500
+axes.unicode_minus: False
+mathtext.fontset: custom
+mathtext.rm: CMU Bright
+mathtext.it: CMU Bright:italic
+mathtext.bf: CMU Bright:bold
+axes.grid: True
+grid.alpha: 0.3
+axes.prop_cycle: cycler("color", ["1F3A93", "800000", "CB9D06"])
