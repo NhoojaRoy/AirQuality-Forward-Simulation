@@ -61,8 +61,6 @@ It solves a finite-volume, layer-averaged advection–diffusion–reaction equat
 
 Time stepping is explicit (forward Euler) with an adaptive step chosen to guarantee positive concentrations. Mass is conserved exactly, and the code reports a budget residual every step, typically below 1 µg.
 
-The full derivation, with theorems and every symbol defined, is in `Presentation_AQI.pptx` at the project root.
-
 ---
 
 ## 2. Repository layout
@@ -71,7 +69,6 @@ The full derivation, with theorems and every symbol defined, is in `Presentation
 AirQuality/
 ├── CLAUDE.md / AGENTS.md        pointers telling agents to read this file first
 ├── pyproject.toml, uv.lock      dependencies (managed with uv); Python 3.15 (.python-version)
-├── Presentation_AQI.pptx        mathematical derivation deck (the only deck; keep it that way)
 ├── cds_key/.cdsapirc            CDS credentials — GITIGNORED, never print, copy or commit
 ├── cds_key/.cdsapirc.example    tracked template (placeholder key) users copy to .cdsapirc
 ├── DEM_Nepal/                   SRTM DEM for Nepal (.img); zeros outside Nepal
@@ -298,12 +295,11 @@ Atmospheric-composition data (CAMS PM₂.₅ for inflow and background, and the 
    - reports go to `outputs/reports/`;
    - images go to `outputs/images/<simulation_date>/`;
    - run data goes to `outputs/runs/<label>/`.
-5. **Only one slide deck:** `Presentation_AQI.pptx` at the root. Notation there: matrices bold, vectors with an arrow, scalars plain; every symbol introduced with "Let … be …"; theorems stated before use.
-6. **Be honest about data:**
+5. **Be honest about data:**
    - initial, aloft and boundary concentrations and most source rates in the configs are **placeholders or estimates** (marked in comments);
    - say so whenever you present results;
    - real-world accuracy is **unverified** until station observations are scored under a frozen protocol.
-7. **Ask before destructive or outward-facing actions:** deleting data, overwriting runs the user may want, large downloads, git operations.
+6. **Ask before destructive or outward-facing actions:** deleting data, overwriting runs the user may want, large downloads, git operations.
 
 ---
 

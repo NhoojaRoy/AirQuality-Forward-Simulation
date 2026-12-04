@@ -20,18 +20,18 @@
  },
  "frames": 405,
  "timings_s": {
-  "grid_and_terrain_runtime": 0.1290020410087891,
-  "meteorology_io_runtime": 0.19793454196769744,
-  "remap_runtime": 0.0020013749599456787,
-  "engine_and_write_runtime": 49.519979875010904,
-  "engine_runtime": 48.23768662393559,
-  "write_runtime": 1.2822932510753162,
-  "render_runtime": 2.0926425420329906
+  "grid_and_terrain_runtime": 0.1313555840170011,
+  "meteorology_io_runtime": 0.19648204103577882,
+  "remap_runtime": 0.002163875033147633,
+  "engine_and_write_runtime": 50.62304270802997,
+  "engine_runtime": 49.2843397060642,
+  "write_runtime": 1.3387030019657686,
+  "render_runtime": 2.117455917003099
  },
  "batch_engine": {
   "definition": "5 saved frames of integration",
   "samples": 81,
-  "mean_runtime": 0.5825245334827168
+  "mean_runtime": 0.5950809716804666
  },
  "memory_estimate_bytes": 52160576,
  "forcing": {

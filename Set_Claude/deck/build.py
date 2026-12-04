@@ -13,10 +13,11 @@ from pptx.oxml.ns import qn
 from pptx.util import Emu, Inches, Pt
 
 import omml
-from content import SLIDES
+import importlib
 
 FIG = Path(__file__).parent / "fig"
 OUT = sys.argv[1] if len(sys.argv) > 1 else "deck.pptx"
+SLIDES = importlib.import_module(sys.argv[2] if len(sys.argv) > 2 else "content").SLIDES
 FONT = "CMU Bright"
 E = lambda v: int(Inches(v))
 
@@ -187,24 +188,25 @@ def content(s, d, n):
     textbox(s, ids, "Section", 0.55, 0.28, 10, 0.25, [f"~ {d['section']}"], 1300)
     textbox(s, ids, "Title", 0.55, 0.55, 12.2, 0.6, [d["title"]], 2600)
     side = d.get("fig") or d.get("side")
-    mw = 7.95 if side else 12.2
+    fw = d.get("fw", 3.75)
+    mw = 12.2 - fw - 0.5 if side else 12.2
+    xd = 0.55 + mw + 0.25
     y = 1.4
     if d.get("body"):
         textbox(s, ids, "Body", 0.55, y, mw, d.get("body_h", 5.5), d["body"], d.get("sz", 1400))
     if d.get("table"):
         table(s, 0.55, d.get("table_y", 1.45), mw, d["table"], d["widths"], d.get("tsz", 11))
     if side:
-        hairline(s, 8.82, 1.45, 8.82, 6.85)
+        hairline(s, xd, 1.45, xd, 6.85)
         if d.get("fig"):
             from PIL import Image
             im = Image.open(FIG / f"{d['fig']}.png")
-            fw = 3.75
             fh = fw * im.height / im.width
-            picture(s, d["fig"], 9.1, 1.45, fw)
+            picture(s, d["fig"], xd + 0.25, 1.45, fw)
             if d.get("caption"):
-                textbox(s, ids, "Caption", 9.1, 1.6 + fh, 3.75, 6.85 - (1.6 + fh), d["caption"], 1200)
+                textbox(s, ids, "Caption", xd + 0.25, 1.6 + fh, fw, 6.85 - (1.6 + fh), d["caption"], 1200)
         else:
-            textbox(s, ids, "Sidebar", 9.1, 1.45, 3.75, 5.4, d["side"], d.get("side_sz", 1300))
+            textbox(s, ids, "Sidebar", xd + 0.25, 1.45, fw, 5.4, d["side"], d.get("side_sz", 1300))
     footer(s, ids, n, d.get("foot", ""))
 
 

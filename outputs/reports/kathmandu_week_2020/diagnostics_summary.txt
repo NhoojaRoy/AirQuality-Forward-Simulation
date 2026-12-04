@@ -3,9 +3,9 @@ simulation date 2019-12-28; modeled UTC 2019-12-28T00:00:00Z -> 2020-01-04T00:00
 grid 124 x 100 @ 500 m, H = ERA5 blh clipped to [50, 3000] m, EPSG:32645; active 12400, ROI 1747
 
 timing [s]
-  setup: grid+terrain I/O 0.129, meteorology I/O 0.198, remap 0.002
-  engine total 48.238; mean batch engine 0.583 (5 saved frames of integration, n=81)
-  write 1.282; render 2.093
+  setup: grid+terrain I/O 0.131, meteorology I/O 0.196, remap 0.002
+  engine total 49.284; mean batch engine 0.595 (5 saved frames of integration, n=81)
+  write 1.339; render 2.117
 memory estimate 52.2 MB
 
 forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kathmandu_week_2020_20191227T23_20200104T01.nc

@@ -362,10 +362,6 @@ uv run pytest Set_Claude/tests -q
 - **`data/config/kanchanpur_era5.toml`:** the run template. Real ERA5 wind, temperature and rain (hourly-interval accumulation); `wet_law = "none"`; no sources yet; initial, aloft and boundary concentrations marked PLACEHOLDER.
 - **`data/era5/era5_kanchanpur_era5_20251214T23_20251216T01.nc`:** 65 kB, 27 h, 7×7 points.
 - **Verified run:** `uv run python -m airquality.layer2d.run data/config/kanchanpur_era5.toml`. 25 frames, dt 120 s (allowed 184 s), residual −4.8e-4 µg, report with 8 histogram strips.
-- **`Presentation_AQI.pptx` (project root):** 28 slides.
-  - **Structure:** A core equation → B integrals (layer: Leibniz + FTC; continuity; cell: divergence theorem) → C discretization (midpoint rule, upwind + Taylor modified equation, harmonic K, top exchange/sources/removal, assembled matrix system V dc/dt = Lc + q − V D_k c, Euler + exact loss + Lie/BCH splitting error, nonnegative-matrix positivity proof, adaptive step, telescoping conservation) → D parameters (ERA5 remap/rotation/time, rain/removal, boundaries, full parameter tables) → E objects and assumptions A1–A10.
-  - **Style:** every new symbol has a "Let … be …" definition; matrices bold, vectors with an arrow, scalars plain; theorems stated in full before use.
-  - **Build:** scratchpad `deck/equations3.py` + `build3.js`. Passed `validate.py` and geometry/text-fit checks. PowerPoint PDF export timed out again (probably a file-access prompt), so it was not visually rendered.
 
 **No automated tests remain.** Re-verify by running the template config and checking `residual` and `status` in the manifest.
 
@@ -438,18 +434,9 @@ Real-data scoring needs these user inputs:
   - Kathmandu district: 2.08 M in the model (census 2.04 M).
   - Kanchanpur: 797 k in the model (census 514 k). The OSM outline includes a 106 km² edge strip (about 320 k people) that geoBoundaries calls India, so it stays unscaled. Open question: switch the region to the `npl_adm2` outline?
 
-## Presentation restructure with native equations (2026-12-02)
+## CDS key template and first Git commit (2026-12-03)
 
 - **User:** Nhooja Roy
 - **Agent:** Claude Code (claude-opus-5-5)
-- **Request:** Restructure `Presentation_AQI.pptx`: CMU Bright text, native (editable) PowerPoint equations, black text, black/red thin line figures with cross-hatching; sections I problem + PDE + assumptions critique, II discretization, III mechanics (paper style: Setting "Let …", proposition, derivation), IV core derivation (why average over layer and cell), V modifications and conclusions, VI "What I have learned" (header only).
-- **Changes:**
-  - `Presentation_AQI.pptx`: rebuilt from scratch, 41 slides (title, outline, 6 dividers, 33 content slides). Equations are OMML (`a14:m` inside `mc:AlternateContent`) converted from LaTeX by pandoc, Cambria Math; text is CMU Bright via the theme fonts. 33 sidebar figures (matplotlib, SVG with PNG fallback). Assumption-bias tables in booktabs style. The previous deck (old 28 slides incl. parameter/object tables) was not kept in the repo; a copy was left in the session scratchpad only.
-  - `Set_Claude/deck/`: `content.py` (all slide text and LaTeX), `build.py` (python-pptx layout, OMML injection, SVG embedding, tables), `omml.py` (LaTeX → OMML via pandoc), `figs.py` (figures). Rebuild: `cd Set_Claude/deck && uv run --with matplotlib --with numpy python figs.py fig && uv run --with python-pptx --with pillow --with lxml python build.py ../../Presentation_AQI.pptx` (needs pandoc).
-- **Commands and results:**
-  - pptx skill `validate.py` → all validations passed.
-  - PowerPoint (AppleScript) PDF export from `~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/aqi_qa/` → all 41 slides rendered and inspected; equations render natively; overlaps and clipped labels fixed.
-- **Decisions / assumptions:** Section V conclusions quote earlier run results from this log (Kanchanpur burn smoke ≤ 16 µg/m³; Kathmandu evening 60–70 µg/m³; inflow ≈ 20–40 : 1) and label them as placeholder-input scenarios. Equation font is Cambria Math (PowerPoint's native math font); `\text{}` runs use CMU Bright. Parameter-table and code-object slides from the old deck were dropped as outside the requested structure.
-- **Open issues / next step:** User fills section VI. The removed parameter/object tables could return as an appendix if wanted. `~$Presentation_AQI.pptx` in the root is a stale PowerPoint lock file (13:20).
-- **Later in the same session (2026-12-03):** `.gitignore` now ignores `.cdsapirc` (the real key, anywhere) instead of the whole `cds_key/` folder; added tracked template `cds_key/.cdsapirc.example` (placeholder key + setup steps); `sync_agent.md` updated to match. Verified with `git check-ignore`: `cds_key/.cdsapirc` ignored, template not ignored. Also published a private explainer page of one solver step on a 2×2 grid (matrix/column-vector form): https://claude.ai/artifact/2cTHw6VZDsDDdLur247yoC
+- **Changes:** `.gitignore` now ignores `.cdsapirc` (the real key, anywhere) instead of the whole `cds_key/` folder; added tracked template `cds_key/.cdsapirc.example` (placeholder key + setup steps); `sync_agent.md` updated to match. Verified with `git check-ignore`: `cds_key/.cdsapirc` ignored, template not ignored.
 - **Git (2026-12-03):** at the user's request, committed the whole project (1896 files, about 390 MB; `.venv`, `.cdsapirc`, `.DS_Store` and `~$*` Office lock files ignored) as `d43ea6c` and pushed to `origin/main` = https://github.com/NhoojaRoy/AirQuality-Forward-Simulation.git. GitHub warned that `DEM_Nepal/srtm_cgiar_nepal_boundary.img` (92.8 MB) exceeds its 50 MB recommendation (Git LFS suggested); the push succeeded. `CLAUDE.md` was no longer in the folder at commit time, so it is not in the repo (`AGENTS.md` is). These two doc edits (sync_agent.md Git line, this note) are uncommitted.

@@ -507,7 +507,7 @@
  },
  "schema": "layer2d-run/1",
  "status": "completed",
- "created_utc": "2026-12-02T20:33:03+00:00",
+ "created_utc": "2026-12-04T18:12:26+00:00",
  "frames_expected": 405,
  "frames_written": 405,
  "times_s": [
@@ -1367,11 +1367,11 @@
  "c_max": 386.8150679184857,
  "speed_max": 9.47578196253831,
  "timings": {
-  "grid_and_terrain_s": 0.1290020410087891,
-  "meteorology_io_s": 0.19793454196769744,
-  "remap_s": 0.0020013749599456787,
-  "engine_and_write_s": 49.519979875010904,
-  "engine_s": 48.23768662393559
+  "grid_and_terrain_s": 0.1313555840170011,
+  "meteorology_io_s": 0.19648204103577882,
+  "remap_s": 0.002163875033147633,
+  "engine_and_write_s": 50.62304270802997,
+  "engine_s": 49.2843397060642
  },
  "totals_ug": {
   "boundary_advection": 251900893391487.66,
@@ -1393,6 +1393,6 @@
   115.38461538461539
  ],
  "substeps_total": 10920,
- "finished_utc": "2026-12-02T20:33:53+00:00",
- "write_s": 1.2822932510753162
+ "finished_utc": "2026-12-04T18:13:17+00:00",
+ "write_s": 1.3387030019657686
 }
