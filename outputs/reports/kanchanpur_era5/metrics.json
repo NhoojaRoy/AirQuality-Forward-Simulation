@@ -20,18 +20,18 @@
  },
  "frames": 25,
  "timings_s": {
-  "grid_and_terrain_runtime": 0.14609758299775422,
-  "meteorology_io_runtime": 0.1861607920145616,
-  "remap_runtime": 0.0016079579945653677,
-  "engine_and_write_runtime": 1.643339875037782,
-  "engine_runtime": 1.5772999170585535,
-  "write_runtime": 0.06603995797922835,
-  "render_runtime": 1.9475115000386722
+  "grid_and_terrain_runtime": 0.16788641700986773,
+  "meteorology_io_runtime": 0.319052999955602,
+  "remap_runtime": 0.0015826249727979302,
+  "engine_and_write_runtime": 1.2251702500507236,
+  "engine_runtime": 1.1602697499329224,
+  "write_runtime": 0.06490050011780113,
+  "render_runtime": 1.6403363749850541
  },
  "batch_engine": {
   "definition": "5 saved frames of integration",
   "samples": 5,
-  "mean_runtime": 0.30035563338315113
+  "mean_runtime": 0.22091535879299046
  },
  "memory_estimate_bytes": 6939568,
  "forcing": {
@@ -90,18 +90,18 @@
   }
  },
  "budget_ug": {
-  "boundary_advection": 27464333714363.902,
+  "boundary_advection": 27464376009567.688,
   "boundary_diffusion": 0.0,
-  "top_exchange": -60183549150816.31,
+  "top_exchange": -60186604688041.72,
   "entrainment": 0.0,
   "emissions": 2592000000000000.0,
   "boundary_injection": 0.0,
-  "dry_deposition": 2525353103087938.0,
+  "dry_deposition": 2525350725956038.5,
   "wet_deposition": 0.0,
   "clipped": 0.0,
-  "residual": 0.063232421875,
+  "residual": 0.052734375,
   "mass_initial": 4450500000000.0,
-  "mass_final": 38378181475609.61,
+  "mass_final": 38377545365487.33,
   "residual_layer_final": 0.0
  },
  "warnings": [
@@ -165,8 +165,8 @@
     "static": false,
     "unchanged": false,
     "bin_edges": [
-     6.490980170893723e-14,
-     437874.84375,
+     6.490355399391828e-14,
+     437819.28125,
      40
     ]
    },

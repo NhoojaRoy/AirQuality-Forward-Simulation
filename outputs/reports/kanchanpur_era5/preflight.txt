@@ -6,7 +6,7 @@ forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_k
   coverage -3600..90000 s; 25 knots checked
 stability: min allowed dt 176.9 s at t=79200 s; requested 120 s
 memory estimate 6.9 MB
-setup timings: grid_and_terrain_s=0.05, meteorology_io_s=0.18, remap_s=0.00
+setup timings: grid_and_terrain_s=0.17, meteorology_io_s=0.32, remap_s=0.00
 assumptions:
   - Single well-mixed layer of depth H above local ground; C is the 0-H mean, a surface proxy.
   - When H shrinks, detrained air is kept as a residual layer over each cell (not advected); when H grows it is re-entrained first, then air at the aloft background.

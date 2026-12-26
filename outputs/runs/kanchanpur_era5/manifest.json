@@ -169,6 +169,10 @@
    "mixing_depth": {
     "min_m": 50.0,
     "max_m": 3000.0
+   },
+   "terrain": {
+    "enabled": false,
+    "min_depth_m": 10.0
    }
   },
   "concentration": {
@@ -230,7 +234,9 @@
     "lon": 80.2,
     "lat": 28.82,
     "units": "ug/s",
-    "rate": "(3e10*(1 + 0.6*cos(2*pi*(t - 8100)/86400)))"
+    "rate": "(3e10*(1 + 0.6*cos(2*pi*(t - 8100)/86400)))",
+    "distribution": "uniform",
+    "min_population_density": 0.0
    }
   ]
  },
@@ -397,7 +403,7 @@
  },
  "schema": "layer2d-run/1",
  "status": "completed",
- "created_utc": "2026-12-02T19:21:24+00:00",
+ "created_utc": "2026-12-06T00:57:53+00:00",
  "frames_expected": 25,
  "frames_written": 25,
  "times_s": [
@@ -493,11 +499,11 @@
  "c_max": 437819.2829789125,
  "speed_max": 3.8014353557221408,
  "timings": {
-  "grid_and_terrain_s": 0.0477276659803465,
-  "meteorology_io_s": 0.18337295798119158,
-  "remap_s": 0.0018676670151762664,
-  "engine_and_write_s": 1.270361041999422,
-  "engine_s": 1.19838770898059
+  "grid_and_terrain_s": 0.16788641700986773,
+  "meteorology_io_s": 0.319052999955602,
+  "remap_s": 0.0015826249727979302,
+  "engine_and_write_s": 1.2251702500507236,
+  "engine_s": 1.1602697499329224
  },
  "totals_ug": {
   "boundary_advection": 27464376009567.688,
@@ -519,6 +525,6 @@
   120.0
  ],
  "substeps_total": 720,
- "finished_utc": "2026-12-02T19:21:25+00:00",
- "write_s": 0.07197333301883191
+ "finished_utc": "2026-12-06T00:57:55+00:00",
+ "write_s": 0.06490050011780113
 }

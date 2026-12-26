@@ -3,9 +3,9 @@ simulation date 2025-12-15; modeled UTC 2025-12-15T00:00:00Z -> 2025-12-16T00:00
 grid 69 x 86 @ 1000 m, H = fixed 50 m, EPSG:32644; active 5934, ROI 1618
 
 timing [s]
-  setup: grid+terrain I/O 0.146, meteorology I/O 0.186, remap 0.002
-  engine total 1.577; mean batch engine 0.300 (5 saved frames of integration, n=5)
-  write 0.066; render 1.948
+  setup: grid+terrain I/O 0.168, meteorology I/O 0.319, remap 0.002
+  engine total 1.160; mean batch engine 0.221 (5 saved frames of integration, n=5)
+  write 0.065; render 1.640
 memory estimate 6.9 MB
 
 forcing: era5_single_levels /Users/nhoojaroy/Desktop/AirQuality/data/era5/era5_kanchanpur_era5_20251214T23_20251216T01.nc
@@ -14,18 +14,18 @@ timestep range [120.0, 120.0] s; substeps 720
 stability max: combined 0.610 at {'cell': [1, 1], 'x_m': 399500.0, 'y_m': 3149500.0, 'lon': 79.97341229628478, 'lat': 28.468215750974565, 't_s': 82800.0}; advective 0.568; diffusive 0.048
 
 PM budget [ug] (positive = into domain; deposition = loss)
-  boundary_advection    2.746433e+13
+  boundary_advection    2.746438e+13
   boundary_diffusion    0.000000e+00
-  top_exchange         -6.018355e+13
+  top_exchange         -6.018660e+13
   entrainment           0.000000e+00
   emissions             2.592000e+15
   boundary_injection    0.000000e+00
-  dry_deposition        2.525353e+15
+  dry_deposition        2.525351e+15
   wet_deposition        0.000000e+00
   clipped               0.000000e+00
-  residual              6.323242e-02
+  residual              5.273438e-02
   mass_initial          4.450500e+12
-  mass_final            3.837818e+13
+  mass_final            3.837755e+13
   residual_layer_final  0.000000e+00
 
 histogram snapshots (nearest saved frame to 0/25/50/75/100% of duration)
